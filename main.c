@@ -1,9 +1,11 @@
 #include <SDL2/SDL.h>
 int main(void){
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER)) return 1;
- SDL_Window*w=SDL_CreateWindow("Pixel Adventure",0,0,640,360,0);
+ SDL_Window*w=SDL_CreateWindow("Pixel Adventure",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,640,360,SDL_WINDOW_FULLSCREEN);
+ if(!w){SDL_Quit();return 2;}
  SDL_Renderer*r=SDL_CreateRenderer(w,-1,SDL_RENDERER_ACCELERATED);
- if(!w||!r)return 2;
+ if(!r)r=SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE);
+ if(!r){SDL_DestroyWindow(w);SDL_Quit();return 3;}
  SDL_GameController*p=SDL_GameControllerOpen(0);
  float x=30,y=280,v=0;int run=1;
  SDL_Rect ground={0,320,640,40};
