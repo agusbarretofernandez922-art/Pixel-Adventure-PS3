@@ -1,0 +1,27 @@
+name: Build PS3 prototype
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps3dev/ps3dev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate toolchain and SDL2
+        shell: sh
+        run: |
+          echo "PS3DEV=$PS3DEV"
+          command -v ppu-gcc
+          find "${PS3DEV:-/usr/local/ps3dev}" -iname 'libSDL2.a' -o -iname SDL.h
+      - name: Compile
+        run: make
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-adventure-elf
+          path: pixel_adventure.elf
+          if-no-files-found: error
