@@ -19,6 +19,27 @@ jobs:
           find "${PS3DEV:-/usr/local/ps3dev}" -iname 'libSDL2.a' -o -iname SDL.h
       - name: Compile
         run: make
+      - name: Package homebrew
+        shell: sh
+        run: |
+          set -eu
+          ROOT="${PS3DEV:-/usr/local/ps3dev}"
+          find_tool() { find "$ROOT" -type f -name "$1" | head -n 1; }
+          SELF="$(find_tool make_self_npdrm)"
+          SFO="$(find_tool sfo.py)"
+          PKG="$(find_tool pkg.py)"
+          test -n "$SELF" && test -n "$SFO" && test -n "$PKG"
+          mkdir -p pkgdir/USRDIR
+          "$SELF" pixel_adventure.elf pkgdir/USRDIR/EBOOT.BIN UP0001-PXA000001_00-0000000000000001
+          python3 "$SFO" --title "Pixel Adventure" --appid PXA000001 pkgdir/PARAM.SFO
+          python3 "$PKG" --contentid UP0001-PXA000001_00-0000000000000001 pkgdir PixelAdventure.pkg
+          test -s PixelAdventure.pkg
+      - name: Upload PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelAdventure-PS3
+          path: PixelAdventure.pkg
+          if-no-files-found: error
       - name: Upload ELF
         uses: actions/upload-artifact@v4
         with:
