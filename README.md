@@ -1,0 +1,2 @@
+# Pixel Adventure PS3
+Experimental SDL2 prototype for PS3DEV. Requires SDL2 portlibs for PPU. Run make in a configured PS3DEV environment. This produces an ELF, not an installable PKG. Not tested on PS3HEN. Controls: D-pad, X to jump.
